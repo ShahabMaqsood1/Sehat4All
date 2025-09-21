@@ -23,6 +23,7 @@ def execute(filters=None):
             {"label": "Patient Report", "fieldname": "patient_report", "fieldtype": "Data", "width": 300},
             {"label": "Lab Tests", "fieldname": "lab_tests", "fieldtype": "Data", "width": 200},
             {"label": "Visit Date", "fieldname": "visit_date", "fieldtype": "Date", "width": 120},
+	    {"label": "Total Paid", "fieldname": "remaining_total", "fieldtype": "Data", "width": 120},
         ]
 
         # SQL query with necessary joins
@@ -43,6 +44,7 @@ def execute(filters=None):
                 cp.advice, 
                 cp.note, 
                 cp.visit_date,
+		cp.remaining_total,
                 GROUP_CONCAT(DISTINCT pc.presenting_complaints SEPARATOR ', ') AS presenting_complaints,
                 GROUP_CONCAT(DISTINCT mef.medical_examination_findings SEPARATOR ', ') AS medical_examination_findings,
                 GROUP_CONCAT(DISTINCT CONCAT(prt.prescription, ' (', prt.duration, ' - ', prt.quantity, ')') SEPARATOR ', ') AS patient_report,

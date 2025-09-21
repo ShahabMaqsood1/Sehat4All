@@ -63,7 +63,7 @@ frappe.ui.form.on('Check Patient', {
         }
     },
 
-    onload: function(frm) {  // Changed from 'refresh' to 'onload'
+    onload: function(frm) {  
         ensure_new_row(frm, "report", "Presenting Complaints Table", "presenting_complaints");
         ensure_new_row(frm, "report1", "Medical Examination Findings Table", "medical_examination_findings");
         ensure_new_row(frm, "report2", "Patient Report", "prescription");
@@ -105,7 +105,6 @@ function ensure_new_row(frm, parent_fieldname, child_doctype, trigger_field) {
     } else {
         let last_row = child_table[child_table.length - 1];
 
-        // Add a new row only if the last row has data AND required fields are filled
         if (last_row && last_row[trigger_field] && last_row.idx) {
             frm.add_child(parent_fieldname);
         }
@@ -161,12 +160,12 @@ frappe.ui.form.on("Check Patient", {
                                 "OK"
                             );
                         } else {
-                            frappe.msgprint("No patient found with this phone number.");
+                            // No patients found for phone
                         }
                     }
                 });
             }
-        }, 5000); // 1-second delay
+        }, 4000); 
     },
 
     patient_id: function (frm) {
@@ -190,12 +189,9 @@ frappe.ui.form.on("Check Patient", {
                     frm.set_value("gender", patient.gender);
                     frm.set_value("weight", patient.weight);
                     frm.set_value("father_name", patient.father_name);
-                    
                     frm.set_value("phone", patient.contact_number);
-                    
 
-                    // Make sure fields are editable
-                    ["patient_name", "age", "gender", "weight", "father_name",  "phone"].forEach(field => {
+                    ["patient_name", "age", "gender", "weight", "father_name", "phone"].forEach(field => {
                         frm.set_df_property(field, "read_only", 0);
                     });
                 }
@@ -205,6 +201,7 @@ frappe.ui.form.on("Check Patient", {
 
     after_save: function (frm) {
         if (frm.doc.patient_id) {
+            // Update existing patient
             frappe.call({
                 method: "frappe.client.set_value",
                 args: {
@@ -216,17 +213,39 @@ frappe.ui.form.on("Check Patient", {
                         "gender": frm.doc.gender,
                         "weight": frm.doc.weight,
                         "father_name": frm.doc.father_name,
-                        
-                        "contact_number": frm.doc.phone // fixed mapping
-                        
+                        "contact_number": frm.doc.phone
+                    }
+                }
+            });
+        } else {
+            // Create new patient if not linked
+            frappe.call({
+                method: "frappe.client.insert",
+                args: {
+                    doc: {
+                        doctype: "Patient Record",
+                        patient_name: frm.doc.patient_name,
+                        age: frm.doc.age,
+                        gender: frm.doc.gender,
+                        weight: frm.doc.weight,
+                        father_name: frm.doc.father_name,
+                        contact_number: frm.doc.phone
+                    }
+                },
+                callback: function(r) {
+                    if (r.message) {
+                        frappe.show_alert({
+                            message: __("New Patient Record Created"),
+                            indicator: "green"
+                        });
+                        frm.set_value("patient_id", r.message.name);
+                        frm.save(); 
                     }
                 }
             });
         }
     }
 });
-
-
 
 frappe.ui.form.on('Check Patient', {
     years: function(frm) {
@@ -253,7 +272,6 @@ function update_age_and_dob(frm) {
 
     frm.set_value('age', age_parts.join(' '));
 
-    // Calculate Date of Birth
     let today = new Date();
     today.setFullYear(today.getFullYear() - years);
     today.setMonth(today.getMonth() - months);
@@ -266,29 +284,21 @@ function update_age_and_dob(frm) {
     frm.set_value('date_of_birth', formatted_dob);
 }
 
-
-
-
-
 frappe.ui.form.on('Check Patient', {
     refresh: function(frm) {
-        // Add a custom button in the Patient Appointment form
         frm.add_custom_button('Create New Check Patient', function() {
-            frappe.new_doc('Check Patient'); // Opens a new Patient form
-        }, 'Actions'); // Group under 'Actions'
+            frappe.new_doc('Check Patient'); 
+        }, 'Actions'); 
 
         frm.add_custom_button('View Check Patient', function() {
-            frappe.set_route('List', 'Check Patient'); // Navigates to the Patient Appointment list
-        }, 'Actions'); // Group under 'Actions'
+            frappe.set_route('List', 'Check Patient'); 
+        }, 'Actions'); 
     }
 });
 
-
-
-
 frappe.ui.form.on('Check Patient', {
     after_save: function(frm) {
-        // Create a custom dialog
+        // Show submission dialog
         let dialog = new frappe.ui.Dialog({
             title: 'Check Patient Submitted',
             fields: [
@@ -299,13 +309,12 @@ frappe.ui.form.on('Check Patient', {
                         <div>
                             <p>Check Patient has been submitted successfully</p>
                             <a class="btn btn-sm btn-primary" 
-                               href="/api/method/frappe.utils.print_format.download_pdf?doctype=Check%20Patient&name=${frm.doc.name}&format=Checkup&no_letterhead=0&_lang=English" 
+                               href="/api/method/frappe.utils.print_format.download_pdf?doctype=Check%20Patient&name=${frm.doc.name}&format=checkup&no_letterhead=0&_lang=English" 
                                target="_blank">Get PDF</a>
 
                             <a class="btn btn-sm btn-success"  
-                               href="/printview?doctype=Check%20Patient&name=${frm.doc.name}&trigger_print=1&format=Checkup&no_letterhead=0" 
+                               href="/printview?doctype=Check%20Patient&name=${frm.doc.name}&trigger_print=1&format=checkup&no_letterhead=0" 
                                target="_blank">Print</a>
-
                         </div>
                     `
                 }
@@ -318,9 +327,8 @@ frappe.ui.form.on('Check Patient', {
 
         dialog.show();
 
-        // Automatically close the dialog after 10 seconds
         setTimeout(() => {
             dialog.hide();
-        }, 3000); // 3 seconds
+        }, 3000); 
     }
 });

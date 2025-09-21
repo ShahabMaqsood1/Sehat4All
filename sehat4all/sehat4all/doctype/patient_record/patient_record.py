@@ -24,9 +24,9 @@ class PatientRecord(Document):
 
         # Generate patient ID with Month-Year
         if self.emergency:
-            self.patient_id = f"CSH-{new_number:05d}-{current_month}-{current_year}-ER"
+            self.patient_id = f"S4A-{new_number:05d}-{current_month}-{current_year}-ER"
         else:
-            self.patient_id = f"CSH-{new_number:05d}-{current_month}-{current_year}"
+            self.patient_id = f"S4A-{new_number:05d}-{current_month}-{current_year}"
 
         # Update last_number in Patient Numbering
         frappe.db.set_value("Patient Numbering", None, last_number_field, new_number)
