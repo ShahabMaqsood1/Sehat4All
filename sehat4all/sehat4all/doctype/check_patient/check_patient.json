@@ -33,21 +33,18 @@
   "column_break_ovzz",
   "report",
   "column_break_zjyg",
-  "report1",
-  "column_break_ihxo",
   "diagnosis",
-  "advice",
-  "note",
   "section_break_dnbd",
   "report2",
+  "section_break_cgvh",
   "lab_tests",
-  "amended_from",
   "section_break_sjix",
   "payment",
   "discount",
   "remaining_total",
   "column_break_nxgv",
-  "visit_date"
+  "visit_date",
+  "amended_from"
  ],
  "fields": [
   {
@@ -111,29 +108,9 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "report1",
-   "fieldtype": "Table",
-   "label": "Medical Examination Findings",
-   "options": "Medical Examination Findings Table"
-  },
-  {
-   "fieldname": "column_break_ihxo",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "diagnosis",
    "fieldtype": "Data",
    "label": "Diagnosis"
-  },
-  {
-   "fieldname": "advice",
-   "fieldtype": "Data",
-   "label": "Advice"
-  },
-  {
-   "fieldname": "note",
-   "fieldtype": "Data",
-   "label": "Additional Instructions"
   },
   {
    "fieldname": "section_break_dnbd",
@@ -150,16 +127,6 @@
    "fieldtype": "Table",
    "label": "Lab Tests",
    "options": "lab tests"
-  },
-  {
-   "fieldname": "amended_from",
-   "fieldtype": "Link",
-   "label": "Amended From",
-   "no_copy": 1,
-   "options": "Check Patient",
-   "print_hide": 1,
-   "read_only": 1,
-   "search_index": 1
   },
   {
    "fieldname": "section_break_sjix",
@@ -193,8 +160,7 @@
    "default": "Today",
    "fieldname": "visit_date",
    "fieldtype": "Date",
-   "label": "Visit date",
-   "read_only": 1
+   "label": "Visit date"
   },
   {
    "fieldname": "bp",
@@ -269,12 +235,26 @@
    "fieldname": "date_of_birth",
    "fieldtype": "Data",
    "label": "Date of Birth"
+  },
+  {
+   "fieldname": "section_break_cgvh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Check Patient",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-09-21 04:46:45.461776",
+ "modified": "2026-01-01 05:04:05.108010",
  "modified_by": "Administrator",
  "module": "Sehat4All",
  "name": "Check Patient",
